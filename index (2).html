@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Flower For You</title>
+<meta name="claude:search" content="An animated rose built from thousands of tiny “I love you” lines, with a counter and a list of languages. Add your own photos and they appear inside the bloom. A romantic digital gift.">
+<style>
+:root{color-scheme:dark;--bg:#09050b;--pink:#ff5b9c;--soft:#ffd8e7;--muted:#b78a9e;--line:rgba(255,117,170,.38);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--soft)}
+body{min-height:100svh;max-width:760px;margin:auto;padding:clamp(12px,3vw,24px);display:flex;flex-direction:column;gap:12px;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e8a8c0}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:18px;background:#210d19;box-shadow:0 0 22px #ff4f9325}
+.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#b77a96}
+#top{position:relative;height:clamp(340px,58svh,590px);min-height:330px;overflow:hidden;border:1px solid rgba(255,125,175,.2);border-radius:36px;background:radial-gradient(ellipse at 50% 45%,#4b102b 0%,#1a0815 45%,#09050b 78%);box-shadow:0 22px 76px #0009,inset 0 0 70px #ff4f9310;isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#stat{position:absolute;top:16px;left:17px;display:flex;gap:16px;pointer-events:none;color:#d39bb2;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.stat-item b{display:block;margin-top:3px;font-size:18px;letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+#who{position:absolute;bottom:20px;left:12px;right:12px;text-align:center;font:italic 600 clamp(10px,2.2vw,13px) Georgia,serif;color:#fff;text-shadow:0 0 14px #ff2d7a;opacity:0;transition:opacity 1.2s;pointer-events:none;animation:love-drift 5.5s ease-in-out infinite}
+#go{position:absolute;inset:0;z-index:3;background:linear-gradient(145deg,rgba(14,5,13,.92),rgba(40,8,27,.88));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;padding:24px;backdrop-filter:blur(8px)}
+#go[hidden]{display:none}
+.intro-rose{font-size:42px;filter:drop-shadow(0 0 18px #ff4388);animation:float 3s ease-in-out infinite}
+#go h2{font:500 clamp(25px,6vw,36px) Georgia,serif;color:#fff;margin:0}
+#go p{margin:0;color:#d5a9bb;font-size:13px;line-height:1.6}
+#go input{width:min(280px,100%);padding:13px 15px;border-radius:18px;border:1px solid var(--line);background:#160a13;color:#fff;text-align:center;font:inherit;outline:none}
+#go input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff5b9c20}
+button,label{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 16px;border-radius:16px;border:1px solid var(--pink);background:transparent;color:#ffe5ef;font:600 13px/1.2 inherit;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover,label:hover{background:#ff5b9c18;box-shadow:0 0 20px #ff5b9c22}
+button:active,label:active{transform:scale(.96)}
+#op{min-width:170px;background:linear-gradient(135deg,#ff4d91,#c51d68);border-color:#ff8ab8;color:white;box-shadow:0 8px 28px #ff398044}
+#stg{display:flex;justify-content:center;gap:clamp(10px,4vw,26px);font-size:10px;letter-spacing:.05em;color:#e6a0bc;padding:3px 0}
+#stg span{transition:opacity .4s}
+h1{font:500 clamp(18px,4vw,24px) Georgia,serif;text-align:center;line-height:1.4;margin:4px 8px 0;color:#fff}
+.sub{margin:0;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.04em}
+nav{display:flex;gap:10px}
+nav>*{flex:1}
+nav label{background:#ff5b9c12}
+nav button{border-color:rgba(255,117,170,.45)}
+input[type=file]{display:none}
+.h{position:absolute;z-index:4;pointer-events:none;font-size:24px;animation:up 1.5s ease-out forwards}
+.float-heart,.tap-heart{position:absolute;display:block;width:8px;height:8px;pointer-events:none;background:var(--heart-color,#ff6b9f);clip-path:path('M4 7.5 C3.5 7 0 4.7 0 2.7 C0 .4 2.9 -.4 4 1.5 C5.1 -.4 8 -.0 8 2.7 C8 4.7 4.5 7 4 7.5Z');filter:drop-shadow(0 0 4px #ff4d9180)}
+.float-heart{z-index:2;bottom:-18px;animation:heart-rise var(--dur,8s) linear forwards;opacity:0}
+.tap-heart{z-index:4;width:9px;height:9px;animation:tap-rise 1.25s ease-out forwards}
+@keyframes heart-rise{0%{transform:translate3d(0,0,0) scale(.7) rotate(-12deg);opacity:0}12%{opacity:.75}75%{opacity:.55}100%{transform:translate3d(var(--drift,20px),-440px,0) scale(1.1) rotate(18deg);opacity:0}}
+@keyframes tap-rise{to{transform:translateY(-38px) scale(.75) rotate(16deg);opacity:0}}
+@keyframes up{to{transform:translateY(-85px) scale(1.3);opacity:0}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes love-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+footer{text-align:center;font-size:10px;color:#81566b;padding:2px 0 8px}
+@media(max-width:420px){body{padding:10px;gap:10px}#top{height:56svh;min-height:320px;border-radius:30px}#stat{top:12px;left:12px;gap:12px}nav{gap:8px}button,label{padding:10px 8px;font-size:12px}#stg{gap:9px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<header><div class="brand"><span class="brand-mark">✿</span><span>A little something</span></div><span class="eyebrow">Made with love</span></header>
+<div id="top"><canvas id="c"></canvas><div id="who"></div><div id="go"><div class="intro-rose">🌹</div><h2>Something for you</h2><p>A little rose, made from thousands of loving words.</p><input id="nm" placeholder="Your name (optional)" maxlength="20" autocomplete="off"><button id="op" disabled>Bloom for me&nbsp; ✦</button></div>
+<div id="stat"><div class="stat-item">Love notes<b id="n">0</b></div><div class="stat-item">Languages<b id="l">0</b></div></div></div>
+<div id="stg"><span>✦ stem</span><span>✦ bud</span><span>✦ bloom</span><span>✦ for you</span></div>
+<h1>One rose. 50,524 little “I love you”s. 🌹</h1>
+<p class="sub">A small reminder that you are appreciated.</p>
+<nav><label for="f">♡&nbsp; Add photos<input id="f" type="file" accept="image/*" multiple></label><button id="r">↻&nbsp; Replay</button></nav>
+<footer>Touch and drag the rose to look around · Made to brighten your day</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const L=[["English","I love you"],["Hindi","मुझे तुमसे प्यार है"],["Bengali","আমি তোমাকে ভালোবাসি"],["Tamil","நான் உன்னை காதலிக்கிறேன்"],["Telugu","నేను నిన్ను ప్రేమిస్తున్నాను"],["Marathi","माझं तुझ्यावर प्रेम आहे"],["Gujarati","હું તને પ્રેમ કરું છું"],["Kannada","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],["Malayalam","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],["Punjabi","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],["Urdu","مجھے تم سے محبت ہے"],["Nepali","म तिमीलाई माया गर्छु"],["Spanish","Te amo"],["French","Je t’aime"],["Italian","Ti amo"],["Portuguese","Eu te amo"],["German","Ich liebe dich"],["Dutch","Ik hou van jou"],["Swedish","Jag älskar dig"],["Danish","Jeg elsker dig"],["Norwegian","Jeg elsker deg"],["Finnish","Rakastan sinua"],["Polish","Kocham cię"],["Czech","Miluji tě"],["Turkish","Seni seviyorum"],["Greek","Σ’ αγαπώ"],["Russian","Я тебя люблю"],["Japanese","愛してる"],["Korean","사랑해"],["Chinese","我爱你"],["Arabic","أحبك"],["Swahili","Nakupenda"],["Hungarian","Szeretlek"],["Slovak","Ľúbim ťa"],["Icelandic","Ég elska þig"],["Ukrainian","Я тебе кохаю"],["Romanian","Te iubesc"],["Bulgarian","Обичам те"],["Serbian","Волим те"],["Croatian","Volim te"],["Slovenian","Ljubim te"],["Lithuanian","Aš tave myliu"],["Latvian","Es tevi mīlu"],["Estonian","Ma armastan sind"],["Albanian","Të dua"],["Hebrew","אני אוהב אותך"],["Persian","دوستت دارم"],["Thai","ฉันรักคุณ"],["Vietnamese","Anh yêu em"],["Indonesian","Aku cinta kamu"],["Malay","Saya cinta padamu"],["Filipino","Mahal kita"],["Afrikaans","Ek is lief vir jou"],["Zulu","Ngiyakuthanda"],["Irish","Is breá liom tú"],["Welsh","Rwy’n dy garu di"],["Latin","Te amo"],["Esperanto","Mi amas vin"],["Sinhala","මම ඔයාට ආදරෙයි"],["Odia","ମୁଁ ତୁମକୁ ଭଲ ପାଏ"]];
+const $=i=>document.getElementById(i),c=$('c'),R=Math.random,TAU=Math.PI*2,TOTAL=50524;
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+let t0=0,lang=0,photos=[],who='',ac,step=0,yaw=0,vel=0,drag=null,shown=-1,musicTimer=null,heartTimer=null;
+function note(f,d,v){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.03);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}
+function music(){if(ac)return;try{ac=new AudioContext();const ch=[[262,330,392,494],[220,262,330,392],[175,220,262,330],[196,247,294,392]];musicTimer=setInterval(()=>{const q=ch[(step>>3)%4];if(step%8==0)note(q[0]/2,3,.12);note(q[[0,1,2,3,2,1,2,1][step%8]]*2,1.4,.06);step++},380)}catch(e){}}
+let tx=0,ty=0,beat=-1,base=null,pit=0,dy=0;
+function tilt(e){if(e.gamma===null)return;if(!base)base=[e.gamma,e.beta];tx=Math.max(-.5,Math.min(.5,(e.gamma-base[0])/60));ty=Math.max(-.3,Math.min(.3,(e.beta-base[1])/90))}
+function senses(){base=null;const D=window.DeviceOrientationEvent;if(!D)return;const on=()=>addEventListener('deviceorientation',tilt);if(D.requestPermission)D.requestPermission().then(v=>v==='granted'&&on()).catch(()=>{});else on()}
+function thump(){try{navigator.vibrate&&navigator.vibrate([40,110,60])}catch(e){}if(ac){note(58,.3,.35);setTimeout(()=>note(52,.35,.28),170)}}
+function main(){
+const ren=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,100);
+const A={position:[],shut:[],color:[],info:[]},col=new THREE.Color();
+function add(o,s,h,sat,li,birth,delay){A.position.push(...o);A.shut.push(...s);col.setHSL(h/360,sat,li);A.color.push(col.r,col.g,col.b);A.info.push(birth,delay,R()*TAU)}
+const sx=y=>Math.sin(y*1.6)*.09;
+for(let i=0;i<7000;i++){const s=i/7000,y=-2.9+s*2.9,a=R()*TAU,q=[sx(y)+Math.cos(a)*.055,y,Math.sin(a)*.055];add(q,q,140,.5,.2+R()*.2,s*3,0)}
+for(let i=0;i<6000;i++){const d=i%2?1:-1,u=R(),e=R()<.25,v=e?(R()<.5?-1:1):R()*2-1,w=Math.sin(u*Math.PI)*.38,y=(d<0?-1.9:-1.35)+u*.5-u*u*.25+Math.abs(v)*w*.3,q=[sx(y)+d*u*1.25,y,v*w+d*u*.2];add(q,q,138,.55,e?.45:.14+R()*.18+(Math.abs(v)<.08?.2:0),1.5+u*2,0)}
+const N=[8,7,6,5,4],LEN=[1.75,1.5,1.2,.92,.65],TILT=[1.38,1.1,.82,.55,.28];
+for(let i=0;i<TOTAL-13000;i++){const k=Math.floor(i/(TOTAL-13000)*5),j=Math.floor(R()*N[k]),th=j*TAU/N[k]+k*.7,e=R()<.2,u=e?.3+R()*.7:Math.sqrt(R()),v=e?(R()<.5?-1:1):R()*2-1;
+ const w=Math.pow(Math.sin(Math.PI*Math.min(1,u*.8+.04)),.6)*LEN[k]*2.3/N[k]*(1-.15*v*v*u*u);
+ const shape=(len,tilt,curl,tw)=>{const r=.06+len*Math.sin(tilt)*Math.sin(u*1.7)/1+curl*u**4,h=len*Math.cos(tilt)*u+len*.28*u*u-curl*.6*u**5+v*v*w*.12,a=th+tw+v*w/(r+.35);return[Math.cos(a)*r,h+k*.02,Math.sin(a)*r]};
+ add(shape(LEN[k],TILT[k],.22-k*.035,0),shape(LEN[k]*.72,.22-k*.02,-.12,u*1.1),334+R()*10,e?.95:.8,e?.64+R()*.14:.16+u*.3+R()*.07,3+u*2+R()*.4,6+k*.55)}
+const geo=new THREE.BufferGeometry();for(const n in A)geo.setAttribute(n,new THREE.Float32BufferAttribute(A[n],3));
+const tc=document.createElement('canvas');tc.width=tc.height=64;const g=tc.getContext('2d');g.font='bold 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('i love you',32,32);
+const U={T:{value:0},B:{value:9},S:{value:500},M:{value:new THREE.CanvasTexture(tc)}};
+scene.add(new THREE.Points(geo,new THREE.ShaderMaterial({uniforms:U,
+vertexShader:`attribute vec3 shut,color,info;uniform float T,S,B;varying vec3 C;varying float V,An;
+void main(){float b=smoothstep(info.x,info.x+1.2,T),o=smoothstep(info.y,info.y+2.8,T);
+vec3 p=mix(shut,position,o);p+=(1.-b)*vec3(sin(info.z*3.)*1.6,cos(info.z*5.)*1.2,cos(info.z*3.)*1.6);
+p+=.012*vec3(sin(T*1.5+info.z),cos(T*1.2+info.z),0.);
+float wv=exp(-pow((length(p)-B*4.)*3.,2.))*exp(-B*1.5);p+=normalize(p+vec3(.001))*wv*.3;
+vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=.23*S/-m.z;
+C=color*(.8+.35*smoothstep(-8.5,-5.,m.z));V=b;An=info.z;}`,
+fragmentShader:`uniform sampler2D M;varying vec3 C;varying float V,An;
+void main(){vec2 q=gl_PointCoord-.5;q=mat2(cos(An),-sin(An),sin(An),cos(An))*q;
+if(texture2D(M,q+.5).a*V<.25)discard;gl_FragColor=vec4(C,1.);}`})));
+// floating dust
+const D=[];for(let i=0;i<400;i++)D.push((R()-.5)*9,(R()-.5)*9,(R()-.5)*9);
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(D,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xff9cc4,size:.03,transparent:true,opacity:.7}));scene.add(dust);
+// heart photo card
+const hc=document.createElement('canvas');hc.width=hc.height=512;const h=hc.getContext('2d'),tex=new THREE.CanvasTexture(hc);
+const card=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,opacity:0}));card.position.y=.75;scene.add(card);
+function paint(){h.clearRect(0,0,512,512);h.save();h.beginPath();h.moveTo(256,480);h.bezierCurveTo(-120,240,60,-50,256,130);h.bezierCurveTo(452,-50,632,240,256,480);h.clip();
+ const p=photos.length?photos[shown%photos.length]:null;if(p){const z=Math.max(512/p.width,460/p.height);h.drawImage(p,256-p.width*z/2,260-p.height*z/2,p.width*z,p.height*z)}
+ else{h.save();h.fillStyle='rgba(255,250,253,1)';h.textAlign='center';h.textBaseline='middle';h.font='700 23px system-ui';h.shadowColor='rgba(255,105,165,.95)';h.shadowBlur=13;h.fillText('I love you ♡',256,250);h.restore()}
+ h.restore();
+ // Keep the heart hollow: a delicate outline, with the rose visible through it.
+ if(!photos.length){h.save();h.beginPath();h.moveTo(256,480);h.bezierCurveTo(-120,240,60,-50,256,130);h.bezierCurveTo(452,-50,632,240,256,480);h.strokeStyle='rgba(255,145,190,.96)';h.lineWidth=7;h.lineJoin='round';h.shadowColor='rgba(255,65,140,.9)';h.shadowBlur=22;h.stroke();h.restore()}
+ tex.needsUpdate=true}
+function frame(now){requestAnimationFrame(frame);
+ const t=t0?(now-t0)/1000:0;
+ const w=c.clientWidth,ht=c.clientHeight,pr=Math.min(devicePixelRatio||1,2);
+ if(c.width!==Math.floor(w*pr)||c.height!==Math.floor(ht*pr)){ren.setPixelRatio(pr);ren.setSize(w,ht,false);cam.aspect=w/ht;cam.updateProjectionMatrix()}
+ U.T.value=t;const bt=t>11?Math.floor((t-11)/1.4):-1;if(bt!==beat){beat=bt;if(bt>=0)thump()}
+ U.B.value=bt>=0?(t-11)%1.4:9;U.S.value=ht*pr*1.3;
+ if(!drag){yaw+=vel+.0025;vel*=.94}
+ const o=ease((t-5.5)/5),el=Math.max(-1.45,Math.min(1.45,.08+.62*o+ty+pit)),az=yaw+tx,dist=(7.6-.9*o+4*(1-ease(t/4))-.25*(bt>=0?Math.exp(-((t-11)%1.4)*6):0))*Math.max(1,.8/cam.aspect),cy=-1+1.3*o;
+ cam.position.set(Math.sin(az)*Math.cos(el)*dist,cy+Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist);cam.lookAt(0,cy,0);dust.rotation.y=t*.04;
+ const a=ease((t-11)/2);const pulse=1+.055*Math.sin(t*2.8);card.material.opacity=a*(.88+.12*Math.sin(t*2.8));const sc=(.68+.10*a)*pulse;card.scale.set(sc,sc,1);card.position.y=.75+Math.sin(t*1.35)*.055;
+ const i=Math.floor(Math.max(0,t-11)/3.5);if(i!==shown&&a>0){shown=i;paint()}
+ ren.render(scene,cam);
+ $('who').style.opacity=who&&t>12?1:0;
+ $('n').textContent=Math.floor(TOTAL*ease(t/9)).toLocaleString('en-IN');
+ while(t0&&lang<L.length&&t>lang*.25){lang++}
+ $('l').textContent=lang;const st=t<3?0:t<6?1:t<11?2:3;[...$('stg').children].forEach((e,i)=>e.style.opacity=i<=st?1:.3)}
+function start(){t0=performance.now();lang=0;shown=-1;yaw=vel=pit=0;beat=-1;$('n').textContent='0';$('l').textContent='0';if(heartTimer)clearInterval(heartTimer);heartTimer=setInterval(()=>{if(!$('go').hidden) return;const el=document.createElement('span'),box=$('top');el.className='float-heart';el.style.left=(5+Math.random()*90)+'%';el.style.width=el.style.height=(5+Math.random()*4)+'px';el.style.setProperty('--heart-color',['#ff6b9f','#ff91b8','#e94b83','#ffc0d5'][Math.floor(Math.random()*4)]);el.style.setProperty('--dur',(7+Math.random()*4)+'s');el.style.setProperty('--drift',(-28+Math.random()*56)+'px');box.append(el);setTimeout(()=>el.remove(),11500)},1050)}
+$('r').onclick=start;$('op').onclick=()=>{who=$('nm').value.trim();$('who').textContent=who ? who+' ♡' : 'Made just for you ♡';$('go').hidden=true;music();senses();start()};
+$('f').onchange=async()=>{const a=await Promise.all([...$('f').files].map(v=>new Promise(res=>{const i=new Image();const u=URL.createObjectURL(v);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);res(null)};i.src=u})));photos=a.filter(Boolean);if($('go').hidden)start()};
+c.onpointerdown=e=>{dy=e.clientY;drag=e.clientX;vel=0;c.setPointerCapture(e.pointerId);const d=document.createElement('div'),b=c.getBoundingClientRect();d.className='tap-heart';d.style.cssText=`left:${e.clientX-b.left-4}px;top:${e.clientY-b.top-4}px;--heart-color:#ff78a9`;$('top').append(d);setTimeout(()=>d.remove(),1600)};
+c.onpointermove=e=>{if(drag===null)return;vel=(drag-e.clientX)*.008;yaw+=vel;drag=e.clientX;pit=Math.max(-2.1,Math.min(1.4,pit+(e.clientY-dy)*.008));dy=e.clientY};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+$('op').disabled=false;$('op').textContent='Tap to open';requestAnimationFrame(frame)}
+try{main()}catch(e){$('op').textContent='3D could not load'}
+</script></body></html>
